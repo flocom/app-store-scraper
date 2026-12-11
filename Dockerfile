@@ -6,8 +6,10 @@ WORKDIR /app
 
 # Install dependencies first (better layer caching). We keep devDependencies
 # because the server runs via tsx (TypeScript executed directly).
+# --ignore-scripts: skip the package's `prepare` (tsup build), which would fail
+# here because the sources are not copied yet, and is not needed at runtime.
 COPY package.json package-lock.json ./
-RUN npm ci --include=dev && npm cache clean --force
+RUN npm ci --include=dev --ignore-scripts && npm cache clean --force
 
 # Application sources
 COPY tsconfig.json ./
