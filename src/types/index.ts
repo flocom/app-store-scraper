@@ -1,4 +1,4 @@
-export type { App, RatingHistogram, Ratings } from './app.js';
+export type { App, ListApp, InAppPurchase, RatingHistogram, Ratings } from './app.js';
 export type {
   Review,
   VersionHistory,
@@ -7,6 +7,7 @@ export type {
   PrivacyType,
 } from './review.js';
 export type {
+  RequestOptions,
   BaseOptions,
   AppOptions,
   ListOptions,
@@ -18,6 +19,7 @@ export type {
   SuggestOptions,
   PrivacyOptions,
   VersionHistoryOptions,
+  InAppPurchasesOptions,
 } from './options.js';
 export type { Collection, Category, Device, Sort } from './constants.js';
 export { collection, category, device, sort, markets } from './constants.js';

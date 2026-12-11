@@ -57,118 +57,83 @@ export const iTunesLookupResponseSchema = z.object({
 export type ITunesLookupResponse = z.infer<typeof iTunesLookupResponseSchema>;
 
 /**
- * RSS feed entry schema for lists
+ * RSS feed entry schema for lists.
+ *
+ * The feed carries enough per-entry data to build a lightweight app record
+ * without a follow-up lookup call (name, icon, price, developer, genre, …).
  */
-export const rssFeedEntrySchema = z.object({
-  id: z
-    .object({
-      attributes: z
-        .object({
-          'im:id': z.string().optional(),
+const rssLabelSchema = z.object({ label: z.string().optional() });
+
+export const rssFeedEntrySchema = z
+  .object({
+    'im:name': rssLabelSchema.optional(),
+    'im:image': z
+      .array(
+        z.object({
+          label: z.string().optional(),
+          attributes: z.object({ height: z.string().optional() }).optional(),
         })
-        .optional(),
-    })
-    .optional(),
-});
+      )
+      .optional(),
+    summary: rssLabelSchema.optional(),
+    'im:price': z
+      .object({
+        label: z.string().optional(),
+        attributes: z
+          .object({
+            amount: z.string().optional(),
+            currency: z.string().optional(),
+          })
+          .optional(),
+      })
+      .optional(),
+    title: rssLabelSchema.optional(),
+    id: z
+      .object({
+        label: z.string().optional(),
+        attributes: z
+          .object({
+            'im:id': z.string().optional(),
+            'im:bundleId': z.string().optional(),
+          })
+          .optional(),
+      })
+      .optional(),
+    'im:artist': z
+      .object({
+        label: z.string().optional(),
+        attributes: z.object({ href: z.string().optional() }).optional(),
+      })
+      .optional(),
+    category: z
+      .object({
+        attributes: z
+          .object({
+            'im:id': z.string().optional(),
+            term: z.string().optional(),
+            label: z.string().optional(),
+          })
+          .optional(),
+      })
+      .optional(),
+    'im:releaseDate': rssLabelSchema.optional(),
+  })
+  .passthrough();
+
+export type RSSFeedEntry = z.infer<typeof rssFeedEntrySchema>;
 
 export const rssFeedSchema = z.object({
   feed: z
     .object({
-      entry: z.array(rssFeedEntrySchema).optional(),
+      // Apple returns a single object (not an array) when the feed has one entry.
+      entry: z
+        .union([rssFeedEntrySchema, z.array(rssFeedEntrySchema)])
+        .optional(),
     })
     .optional(),
 });
 
 export type RSSFeed = z.infer<typeof rssFeedSchema>;
-
-/**
- * Review entry schema
- */
-export const reviewEntrySchema = z.object({
-  author: z
-    .object({
-      uri: z
-        .object({
-          label: z.string().optional(),
-        })
-        .optional(),
-      name: z
-        .object({
-          label: z.string().optional(),
-        })
-        .optional(),
-    })
-    .optional(),
-  'im:version': z
-    .object({
-      label: z.string().optional(),
-    })
-    .optional(),
-  'im:rating': z
-    .object({
-      label: z.string().optional(),
-    })
-    .optional(),
-  title: z
-    .object({
-      label: z.string().optional(),
-    })
-    .optional(),
-  content: z
-    .object({
-      label: z.string().optional(),
-    })
-    .optional(),
-  id: z
-    .object({
-      label: z.string().optional(),
-    })
-    .optional(),
-  updated: z
-    .object({
-      label: z.string().optional(),
-    })
-    .optional(),
-});
-
-export const reviewsFeedSchema = z.object({
-  feed: z
-    .object({
-      entry: z.union([reviewEntrySchema, z.array(reviewEntrySchema)]).optional(),
-    })
-    .optional(),
-});
-
-export type ReviewEntry = z.infer<typeof reviewEntrySchema>;
-export type ReviewsFeed = z.infer<typeof reviewsFeedSchema>;
-
-/**
- * Suggestion response schema
- */
-export const suggestDictSchema = z.object({
-  string: z.union([z.string(), z.array(z.string())]).optional(),
-});
-
-export const suggestResponseSchema = z.object({
-  plist: z
-    .object({
-      dict: z
-        .object({
-          array: z
-            .union([
-              z.string(),
-              z.object({
-                dict: z.array(suggestDictSchema).optional(),
-              }),
-            ])
-            .optional(),
-        })
-        .optional(),
-    })
-    .optional(),
-});
-
-export type SuggestResponse = z.infer<typeof suggestResponseSchema>;
 
 /**
  * Privacy details schema
