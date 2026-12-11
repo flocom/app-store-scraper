@@ -1,7 +1,34 @@
 import type { Collection, Category, Sort } from './constants.js';
 
 export interface RequestOptions {
+  /** Extra headers merged over the defaults */
   headers?: Record<string, string>;
+  /**
+   * Abort the request if it takes longer than this many milliseconds.
+   * Each retry attempt gets its own timeout. Omit for no timeout.
+   */
+  timeout?: number;
+  /**
+   * Number of times to retry after a retryable failure (HTTP 429, HTTP 5xx,
+   * or a network/timeout error). Defaults to 0 (no retries).
+   */
+  retries?: number;
+  /**
+   * Base delay in milliseconds between retries. The delay grows exponentially
+   * (delay * 2^attempt). A `Retry-After` header on a 429/503 response takes
+   * precedence. Defaults to 500.
+   */
+  retryDelay?: number;
+  /**
+   * An AbortSignal to cancel the request. When it aborts, the request rejects
+   * immediately and no further retries are attempted.
+   */
+  signal?: AbortSignal;
+  /**
+   * Custom fetch implementation, e.g. one bound to a proxy agent. Defaults to
+   * the global `fetch`.
+   */
+  fetch?: typeof fetch;
 }
 
 /**
@@ -26,6 +53,8 @@ export interface AppOptions extends BaseOptions {
   appId?: string;
   /** Whether to include rating histogram */
   ratings?: boolean;
+  /** Whether to include the app's top in-app purchases (scrapes the App Store page) */
+  iap?: boolean;
 }
 
 /**
@@ -38,7 +67,12 @@ export interface ListOptions extends BaseOptions {
   category?: Category;
   /** Number of results (default: 50, max: 200) */
   num?: number;
-  /** Whether to fetch full details for each app */
+  /**
+   * When `true` (the default), each app is resolved to a complete {@link App}
+   * via an extra lookup request. When `false`, results are returned as
+   * lightweight {@link ListApp} records parsed straight from the chart feed in
+   * a single request.
+   */
   fullDetail?: boolean;
 }
 
@@ -116,6 +150,14 @@ export interface PrivacyOptions extends Omit<BaseOptions, 'lang'> {
  * Options for the versionHistory() method
  */
 export interface VersionHistoryOptions extends Omit<BaseOptions, 'lang'> {
+  /** Track ID (required) */
+  id: number;
+}
+
+/**
+ * Options for the inAppPurchases() method
+ */
+export interface InAppPurchasesOptions extends Omit<BaseOptions, 'lang'> {
   /** Track ID (required) */
   id: number;
 }
